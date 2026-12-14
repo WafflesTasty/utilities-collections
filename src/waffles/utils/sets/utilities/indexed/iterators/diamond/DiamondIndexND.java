@@ -88,6 +88,16 @@ public class DiamondIndexND implements Iterator<int[]>
 		this(c, r, c.length);
 	}
 	
+	/**
+	 * Returns a diamond radius.
+	 * 
+	 * @return  a radius
+	 */
+	public int Radius()
+	{
+		return rad;
+	}
+	
 	
 	@Override
 	public boolean hasNext()

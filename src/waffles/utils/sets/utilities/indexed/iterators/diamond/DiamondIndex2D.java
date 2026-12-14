@@ -48,6 +48,16 @@ public class DiamondIndex2D implements Iterator<int[]>
 		rad = r;
 	}
 	
+	/**
+	 * Returns a diamond radius.
+	 * 
+	 * @return  a radius
+	 */
+	public int Radius()
+	{
+		return rad;
+	}
+	
 	
 	private int X(int i, int r)
 	{
