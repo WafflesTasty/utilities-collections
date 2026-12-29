@@ -3,10 +3,8 @@ package waffles.utils.sets.utilities.ordered;
 import java.util.Iterator;
 
 import waffles.utils.sets.arboreal.arborus.order.nodal.OrderNodal;
-import waffles.utils.sets.utilities.arboreal.Nodal;
-import waffles.utils.sets.utilities.arboreal.Node;
 import waffles.utils.sets.utilities.ordered.OrderQueue.Route;
-import waffles.utils.tools.collections.iterators.SingleIterator;
+import waffles.utils.tools.collections.iterators.EmptyIterator;
 
 /**
  * An {@code ForwardIterator} iterates over an {@code OrderNodal} in ascending order.
@@ -22,56 +20,58 @@ import waffles.utils.tools.collections.iterators.SingleIterator;
  */
 public class ForwardIterator<N extends OrderNodal> implements Iterator<N>
 {
-	private Iterator<N> set;
-	private OrderQueue<N> queue;
+	private OrderNodal next;
+	private Iterator<OrderNodal> set;
+	private OrderQueue<OrderNodal> q;
 	
 	/**
 	 * Creates a new {@code ForwardIterator}.
 	 * 
-	 * @param root  a root nodal
-	 * 
+	 * @param n  a root nodal
+	 *n
 	 * 
 	 * @see Route
 	 */
-	public ForwardIterator(N root)
+	public ForwardIterator(N n)
 	{
-		Node node = root.Arch();
-		queue = new OrderQueue<>();
-		for(Nodal c : node.Children())
-		{
-			N child = (N) c;
-			if(child != null)
-			{
-				if(child.isVisible())
-				{
-					queue.push(child);
-				}				
-			}
-		}
-		
-		set = new SingleIterator<>(root);
+		q = n.Children(Route.INCREASING);
+		set = new EmptyIterator<>();
+		next = n;
 	}
 
+	
+	private OrderNodal findNext()
+	{
+		if(set.hasNext())
+		{
+			return set.next();
+		}
+		
+		if(!q.isEmpty())
+		{
+			OrderNodal n = q.pop();
+			if(n.isVisible())
+			{
+				set = new ForwardIterator<>(n);
+			}
+			
+			return findNext();
+		}
+		
+		return null;
+	}
 	
 	@Override
 	public boolean hasNext()
 	{
-		return set.hasNext();
+		return next != null;
 	}
 
 	@Override
 	public N next()
 	{
-		N curr = set.next();
-		if(!set.hasNext())
-		{
-			if(!queue.isEmpty())
-			{
-				N next = queue.pop();
-				set = new ForwardIterator<>(next);
-			}
-		}
-		
+		N curr = (N) next;
+		next = findNext();
 		return curr;
 	}
 }

@@ -3,8 +3,6 @@ package waffles.utils.sets.utilities.ordered;
 import java.util.Iterator;
 
 import waffles.utils.sets.arboreal.arborus.order.nodal.OrderNodal;
-import waffles.utils.sets.utilities.arboreal.Nodal;
-import waffles.utils.sets.utilities.arboreal.Node;
 import waffles.utils.sets.utilities.ordered.OrderQueue.Route;
 import waffles.utils.tools.collections.iterators.EmptyIterator;
 
@@ -22,55 +20,49 @@ import waffles.utils.tools.collections.iterators.EmptyIterator;
  */
 public class BackwardIterator<N extends OrderNodal> implements Iterator<N>
 {
-	private N last, next;
-	private Iterator<N> set;
-	private OrderQueue<N> queue;
+	private OrderNodal root, next;
+	private Iterator<OrderNodal> set;
+	private OrderQueue<OrderNodal> q;
 	
 	/**
 	 * Creates a new {@code BackwardIterator}.
 	 * 
-	 * @param root  a root nodal
+	 * @param n  a root nodal
 	 * 
 	 * 
 	 * @see Route
 	 */
-	public BackwardIterator(N root)
+	public BackwardIterator(N n)
 	{
-		last = root;
-		Node node = root.Arch();
-		queue = new OrderQueue<>(Route.DECREASING);
-		for(Nodal c : node.Children())
-		{
-			N child = (N) c;
-			if(child.isVisible())
-			{
-				queue.push(child);
-			}
-		}
-
+		root = n;
+		
+		q = n.Children(Route.DECREASING);
 		set = new EmptyIterator<>();
 		next = findNext();
 	}
 
 	
-	private N findNext()
+	private OrderNodal findNext()
 	{
 		if(set.hasNext())
 		{
 			return set.next();
 		}
 		
-		if(!queue.isEmpty())
+		if(!q.isEmpty())
 		{
-			N node = queue.pop();
-			set = new BackwardIterator<>(node);
+			OrderNodal n = q.pop();
+			if(n.isVisible())
+			{
+				set = new BackwardIterator<>(n);
+			}
+
 			return findNext();
 		}
 		
-		if(next != last)
+		if(next != root)
 		{
-			next = last;
-			return next;
+			return root;
 		}
 		
 		return null;
@@ -85,7 +77,7 @@ public class BackwardIterator<N extends OrderNodal> implements Iterator<N>
 	@Override
 	public N next()
 	{
-		N curr = next;
+		N curr = (N) next;
 		next = findNext();
 		return curr;
 	}
