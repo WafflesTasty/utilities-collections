@@ -6,6 +6,7 @@ import waffles.utils.sets.arboreal.arborus.Arborus;
 import waffles.utils.sets.arboreal.arborus.order.nodal.OrderNodal;
 import waffles.utils.sets.utilities.ordered.BackwardIterator;
 import waffles.utils.sets.utilities.ordered.ForwardIterator;
+import waffles.utils.sets.utilities.ordered.OrderQueue.Route;
 
 /**
  * An {@code OrderBoreal} defines an {@code Arborus} with manual node ordering.
@@ -41,52 +42,65 @@ public interface OrderBoreal<N extends OrderNodal> extends Arborus<N>
 		 * Iterates over the order of an {@code OrderBoreal}.
 		 * 
 		 * @param n  a root nodal
+		 * @param r  an order route
 		 * @return   a node iterator
 		 * 
 		 * 
 		 * @see Iterator
+		 * @see Route
 		 */
-		public default Iterator<N> Order(N n)
+		public default Iterator<N> Order(N n, Route r)
 		{
-			return new ForwardIterator<>(n);
+			switch(r)
+			{
+			case DECREASING:
+				return new BackwardIterator<>(n);
+			case INCREASING:
+				return new ForwardIterator<>(n);
+			default:
+				return null;
+			}
 		}
 		
 		/**
-		 * Iterates over the reverse of an {@code OrderBoreal}.
+		 * Iterates over the order of an {@code OrderBoreal}.
 		 * 
-		 * @param n  a root nodal
+		 * @param r  an order route
 		 * @return   a node iterator
 		 * 
 		 * 
 		 * @see Iterator
+		 * @see Route
 		 */
-		public default Iterator<N> Reverse(N n)
+		public default Iterator<N> Order(Route r)
 		{
-			return new BackwardIterator<>(n);
+			return Order((N) Tree().Root(), r);
 		}
-				
 		
+
 		@Override
 		public abstract OrderBoreal<N> Tree();
 		
 		@Override
 		public default Iterator<N> All()
 		{
-			return Order((N) Tree().Root());
+			return Order(Route.INCREASING);
 		}
 	}
 	
 	/**
-	 * Iterates over nodes in decreasing order.
+	 * Iterates over nodes in a {@code Route}.
 	 * 
-	 * @return  a reverse iterable
+	 * @param r  an order route
+	 * @return  a node iterable
 	 * 
 	 * 
 	 * @see Iterable
+	 * @see Route
 	 */
-	public default Iterable<N> ReverseOrder()
+	public default Iterable<N> Order(Route r)
 	{
-		return () -> Query().Reverse((N) Root());
+		return () -> Query().Order(r);
 	}
 	
 	
