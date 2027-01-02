@@ -35,7 +35,6 @@ public abstract class BiTree extends Tree implements BiArboreal
 
 	
 	@Override
-	@Deprecated
 	public BiArboreal.Query<?> Query()
 	{
 		return null;
